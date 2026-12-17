@@ -149,6 +149,18 @@ class LessonMediaTests(unittest.TestCase):
                 ),
                 ["https://example.test/one.opus", "https://example.test/two.opus"],
             )
+            self.assertEqual(
+                _audio_sources(
+                    "https://example.test/one.opus | https://example.test/two.opus"
+                ),
+                ["https://example.test/one.opus", "https://example.test/two.opus"],
+            )
+            self.assertEqual(
+                _audio_sources(
+                    '["https://example.test/one.opus","https://example.test/two.opus"]'
+                ),
+                ["https://example.test/one.opus", "https://example.test/two.opus"],
+            )
         finally:
             app.extensions["lesson_engine"].dispose()
             app.extensions["auth_session_engine"].dispose()

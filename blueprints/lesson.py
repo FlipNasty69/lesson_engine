@@ -12,7 +12,7 @@ from blueprints.dashboard import _lesson_is_available, _tables
 lesson_bp = Blueprint("lesson", __name__)
 _SAFE_TABLE_NAME = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,79}$")
 _AUDIO_SOURCE_SEPARATOR = re.compile(
-    r"[\r\n;]+|,\s*|\s+(?=(?:https?://|/static/))", re.IGNORECASE
+    r"[\r\n;|]+|,\s*|\s+(?=(?:https?://|/static/))", re.IGNORECASE
 )
 _VALID_ZONES = {"header", "media_stage", "body", "footer_action"}
 _VALID_ROLES = {
@@ -35,9 +35,19 @@ def _engine():
 def _audio_sources(value: str | None) -> list[str]:
     if not value:
         return []
+    value = value.strip()
+    if value.startswith("[") and value.endswith("]"):
+        try:
+            parsed = json.loads(value)
+        except json.JSONDecodeError:
+            parsed = None
+        if isinstance(parsed, list) and all(
+            isinstance(source, str) for source in parsed
+        ):
+            return [source.strip() for source in parsed if source.strip()]
     return [
         source.strip().strip("\"'")
-        for source in _AUDIO_SOURCE_SEPARATOR.split(value.strip())
+        for source in _AUDIO_SOURCE_SEPARATOR.split(value)
         if source.strip().strip("\"'")
     ]
 
