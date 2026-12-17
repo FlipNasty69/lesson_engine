@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="refresh" content="60">
+  <title>Student progress | Teacher dashboard</title>
+</head>
+<body>
+  <header>
+    <h1>Student progress</h1>
+    <p>Updated from Supabase. This page refreshes every 60 seconds.</p>
+    <a href="{{ url_for('logout') }}">Log out</a>
+  </header>
+  <main>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <h2>Students</h2>
+    <table>
+      <thead><tr><th>Student</th><th>Email</th><th>Completed steps</th><th>XP</th><th>Last update</th></tr></thead>
+      <tbody>
+        {% for student in students %}
+          <tr>
+            <td>{{ student.display_name or "—" }}</td>
+            <td>{{ student.email }}</td>
+            <td>{{ student.lessons_completed }}</td>
+            <td>{{ student.xp }}</td>
+            <td>{{ student.last_updated or "—" }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No students or progress found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <h2>Recent progress updates</h2>
+    <table>
+      <thead><tr><th>Email</th><th>Lesson</th><th>Step</th><th>Completed</th><th>Activity</th><th>Score</th><th>XP</th><th>Updated</th></tr></thead>
+      <tbody>
+        {% for row in progress_rows %}
+          <tr>
+            <td>{{ (students | selectattr("user_id", "equalto", row.user_id) | first).email if students else row.user_id }}</td>
+            <td>{{ row.lesson_table }}</td>
+            <td>{{ row.row_id }}</td>
+            <td>{{ "Yes" if row.completed else "No" }}</td>
+            <td>{{ "Yes" if row.activity_completed else "No" }}</td>
+            <td>{{ row.score }}</td>
+            <td>{{ row.xp }}</td>
+            <td>{{ row.updated_at }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="8">No progress updates yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </main>
+</body>
+</html>

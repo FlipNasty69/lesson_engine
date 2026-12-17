@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="world-editor-csrf" content="{{ csrf_token }}">
+  <title>Structural editor | City of Cities</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/world.css') }}">
+  <script defer src="{{ url_for('static', filename='js/world_editor.js') }}"></script>
+</head>
+<body class="world_page world_editor_page"
+      data-tree-url="{{ tree_api_url }}"
+      data-editor-url="{{ editor_url }}"
+      data-world-url="{{ world_url }}"
+      data-export-url="{{ export_url }}"
+      data-import-url="{{ import_url }}"
+      data-undo-url="{{ undo_url }}">
+  <header class="world_topbar">
+    <a class="world_brand" href="{{ world_url }}">CITY <span>OF</span> CITIES</a>
+    <nav class="world_topnav" aria-label="Editor navigation / Navegación del editor">
+      <a href="{{ url_for('dashboard.index') }}">Main page <span>· Página principal</span></a>
+      <a href="{{ world_url }}">Explore the map <span>· Explorar el mapa</span></a>
+      <a href="{{ editor_url }}" aria-current="page">Structural editor <span>· Editor</span></a>
+      <a href="{{ url_for('world.editor_logout') }}">Log out <span>· Cerrar sesión</span></a>
+    </nav>
+  </header>
+  <main class="editor_main">
+    <section class="editor_heading">
+      <div>
+        <p class="world_eyebrow">WORLD BUILDER · EDITOR DEL MUNDO</p>
+        <h1>Shape the world</h1>
+        <p>Reorganize locations and placeholders without editing code.<br>Reorganiza lugares y marcadores sin editar código.</p>
+      </div>
+      <div class="editor_toolbar">
+        <a class="world_secondary_button" href="{{ export_url }}">Export · Exportar</a>
+        <button class="world_secondary_button" id="import-button" type="button">Import · Importar</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden>
+        <button class="world_secondary_button" id="undo-button" type="button">Undo last change · Deshacer</button>
+      </div>
+    </section>
+    <p class="editor_notice">Only the configured administrator can edit this structure.<br>Solo el administrador configurado puede editar esta estructura.</p>
+    <div class="editor_workspace">
+      <section class="editor_panel editor_tree_panel" aria-labelledby="editor-tree-heading">
+        <div class="editor_panel_heading">
+          <div><p class="world_eyebrow">STRUCTURE · ESTRUCTURA</p><h2 id="editor-tree-heading">World hierarchy</h2></div>
+          <button id="collapse-all-button" class="editor_text_button" type="button">Collapse all · Contraer</button>
+        </div>
+        <div id="world-tree" class="editor_tree" role="tree" aria-label="World hierarchy / Jerarquía del mundo">
+          <p class="editor_loading">Loading world… · Cargando el mundo…</p>
+        </div>
+      </section>
+      <section class="editor_panel editor_inspector" aria-labelledby="editor-inspector-heading">
+        <div class="editor_panel_heading">
+          <div><p class="world_eyebrow">PROPERTIES · PROPIEDADES</p><h2 id="editor-inspector-heading">Select a location</h2></div>
+        </div>
+        <div id="editor-message" class="editor_message" role="status" aria-live="polite"></div>
+        <div id="editor-details">
+          <p class="editor_hint">Choose an item in the hierarchy to edit, move, or preview it.<br>Elige un elemento de la jerarquía para editarlo, moverlo o previsualizarlo.</p>
+        </div>
+      </section>
+      <aside class="editor_panel editor_preview" aria-labelledby="editor-preview-heading">
+        <div class="editor_panel_heading">
+          <div><p class="world_eyebrow">PREVIEW · VISTA PREVIA</p><h2 id="editor-preview-heading">Location card</h2></div>
+        </div>
+        <div id="editor-preview-card" class="editor_preview_card">
+          <span class="world_location_icon" aria-hidden="true">⌂</span>
+          <span class="world_location_type">Select a location</span>
+          <strong>Preview appears here</strong>
+          <span class="editor_hint">Unsaved edits update this preview.<br>Los cambios sin guardar se muestran aquí.</span>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

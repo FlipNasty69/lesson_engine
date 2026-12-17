@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ node.name }} | City of Cities</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/world.css') }}">
+</head>
+<body class="world_page" data-world-kind="{{ node.type }}" data-city-style="{{ node.visual_style }}"
+      {% if node.type == 'city' and node.color %}style="--world-accent: {{ node.color }};"{% endif %}>
+  <header class="world_topbar">
+    <a class="world_brand" href="{{ world_url }}">CITY <span>OF</span> CITIES</a>
+    <nav class="world_topnav" aria-label="World navigation / Navegación del mundo">
+      <a href="{{ url_for('dashboard.index') }}">Main page <span>· Página principal</span></a>
+      <a href="{{ world_url }}">World map <span>· Mapa</span></a>
+      {% if editor_authorized %}
+        <a href="{{ url_for('world.editor') }}">Structural editor <span>· Editor</span></a>
+      {% else %}
+        <a href="{{ url_for('world.editor_login') }}">Admin login <span>· Administrador</span></a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="world_main">
+    <nav class="world_breadcrumbs" aria-label="Breadcrumb / Ruta">
+      {% for crumb in breadcrumb %}
+        {% if not loop.last %}<a href="{{ url_for('world.location', node_id=crumb.id) }}">{{ crumb.name }}</a><span aria-hidden="true">/</span>
+        {% else %}<span aria-current="page">{{ crumb.name }}</span>{% endif %}
+      {% endfor %}
+    </nav>
+    <section class="world_scene world_scene_{{ node.type }} world_scene_{{ node.visual_style|lower|replace(' ', '-') }}" aria-labelledby="world-title">
+      <div class="world_scene_art" aria-hidden="true">
+        <span class="world_art_sun"></span>
+        <span class="world_art_hill world_art_hill_back"></span>
+        <span class="world_art_hill world_art_hill_front"></span>
+        <span class="world_art_route"></span>
+      </div>
+      <p class="world_eyebrow">{% if node.type == 'world' %}A WORLD OF WORDS · UN MUNDO DE PALABRAS{% else %}{{ node.type|upper }} · {{ {'city': 'CIUDAD', 'district': 'DISTRITO', 'building': 'EDIFICIO', 'department': 'DEPARTAMENTO'}[node.type] }}{% endif %}</p>
+      <h1 id="world-title">{{ node.name }}</h1>
+      {% if node.description %}<p class="world_description">{{ node.description }}</p>{% endif %}
+      {% if node.type == 'world' %}
+        <p class="world_scene_subtitle">Explore the places in the blueprint. Add the rest as the world grows.<br><span>Explora los lugares del plano. Añade más a medida que crezca el mundo.</span></p>
+      {% else %}
+        <p class="world_scene_subtitle">Select a location to explore · Selecciona un lugar para explorarlo</p>
+      {% endif %}
+      {% if node.type != 'world' %}
+        <a class="world_back" href="{{ url_for('world.location', node_id=node.parent_id) }}">← Back · Volver</a>
+      {% endif %}
+    </section>
+
+    <section class="world_map_section" aria-labelledby="world-map-heading">
+      <div class="world_section_heading">
+        <div>
+          <p class="world_eyebrow">THE MAP · EL MAPA</p>
+          <h2 id="world-map-heading">{% if node.type == 'world' %}Cities in this world{% elif node.type == 'city' %}Neighborhoods{% elif node.type == 'district' %}Buildings{% elif node.type == 'building' %}Departments & lessons{% else %}Lessons{% endif %}</h2>
+        </div>
+        <span class="world_count">{{ children|length }} location{{ '' if children|length == 1 else 's' }} · {{ children|length }} lugar{{ '' if children|length == 1 else 'es' }}</span>
+      </div>
+      {% set map_height = [390, children|length * 45 + 220]|max %}
+      <div class="world_map" style="--world-map-min-height: {{ map_height }}px" aria-label="Interactive map locations">
+        {% if node.type == 'world' %}
+          <svg class="world_highway" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M75 175 C220 40 310 280 450 150 S680 30 920 160"></path>
+          </svg>
+        {% else %}
+          <svg class="world_highway world_local_roads" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M70 150 C240 100 320 210 500 145 S760 95 930 155"></path>
+          </svg>
+        {% endif %}
+        <div class="world_location_grid">
+          {% for child in children %}
+            {% set icon = child.icon or {'city': '⌂', 'district': '◈', 'building': '▥', 'department': '▤', 'lesson': '•'}[child.type] %}
+            <a class="world_location world_location_{{ child.type }} world_style_{{ child.visual_style|lower|replace(' ', '-') }}"
+               href="{{ url_for('world.location', node_id=child.id) }}"
+               style="--map-x: {{ child.map_x }}%; --map-y: {{ child.map_y }}%; --location-color: {{ child.color or 'var(--world-accent)' }};"
+               aria-label="{{ child.name }} — {{ child.type }}">
+              <span class="world_location_icon" aria-hidden="true">{{ icon }}</span>
+              <span class="world_location_type">{{ child.type }} · {{ {'city': 'ciudad', 'district': 'distrito', 'building': 'edificio', 'department': 'departamento', 'lesson': 'lección'}[child.type] }}</span>
+              <strong>{{ child.name }}</strong>
+              {% if child.description %}<span class="world_location_description">{{ child.description }}</span>{% endif %}
+              <span class="world_location_footer">
+                {% if child.type == 'lesson' %}{{ child.status }} · {{ {'NOT POPULATED': 'SIN CONTENIDO', 'IN DEVELOPMENT': 'EN DESARROLLO', 'READY': 'LISTA', 'LINKED TO GAME': 'CONECTADA', 'ACTIVE': 'ACTIVA'}[child.status] }}
+                {% else %}{{ child.children|length }} place{{ '' if child.children|length == 1 else 's' }} · {{ child.children|length }} lugar{{ '' if child.children|length == 1 else 'es' }}{% endif %}
+              </span>
+            </a>
+          {% else %}
+            <div class="world_empty">
+              <span aria-hidden="true">✦</span>
+              <h3>No locations here yet · Aún no hay lugares</h3>
+              <p>This place is ready for you to add to.<br>Este lugar está listo para que añadas contenido.</p>
+              {% if editor_authorized %}
+                <a href="{{ url_for('world.editor') }}">Open the structural editor · Abrir el editor</a>
+              {% else %}
+                <a href="{{ url_for('world.editor_login') }}">Admin login · Iniciar sesión de administrador</a>
+              {% endif %}
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="world_footer">An editable learning world · Un mundo de aprendizaje editable</footer>
+</body>
+</html>

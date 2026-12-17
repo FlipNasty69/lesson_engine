@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson Path | Lingua</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body class="dashboard_page">
+  <header class="dashboard_topbar">
+    <a class="dashboard_brand" href="{{ url_for('dashboard.index') }}" aria-label="Lingua home">lingua<span>.</span></a>
+    <div class="dashboard_stats" aria-label="Your learning stats">
+      <div class="dashboard_stat"><span class="dashboard_stat_icon" aria-hidden="true">✦</span><strong id="dashboard_xp">{{ xp }}</strong><span>XP</span></div>
+      <div class="dashboard_stat"><span class="dashboard_stat_icon dashboard_fire" aria-hidden="true">♨</span><strong id="dashboard_streak">{{ streak }}</strong><span>day streak</span></div>
+    </div>
+    <nav class="dashboard_nav" aria-label="Learning apps">
+      <a href="{{ url_for('world.index') }}">City of Cities</a>
+      <a href="{{ url_for('games.index') }}">Games</a>
+      <a href="{{ url_for('quizzes.index') }}">Quizzes</a>
+      <a href="{{ url_for('speaking.index') }}">Speaking</a>
+      <a href="{{ url_for('vocabulary.index') }}">Vocabulary</a>
+      {% if g.is_test_mode %}
+        <a href="{{ url_for('auth.test_logout') }}">Exit test mode</a>
+      {% else %}
+        <a href="{{ url_for('auth.logout') }}">Log out</a>
+      {% endif %}
+    </nav>
+  </header>
+
+  <main class="dashboard_main">
+    {% if g.is_test_mode %}<p role="status">Test mode: progress is not saved or loaded.</p>{% endif %}
+    <section class="dashboard_intro">
+      <p class="dashboard_eyebrow">YOUR LEARNING JOURNEY</p>
+      <h1>A little practice<br>goes a long way.</h1>
+      <p>Follow your path, one satisfying step at a time.</p>
+    </section>
+
+    <div class="dashboard_learning_layout">
+      <section class="dashboard_path_section" aria-label="Lesson progression">
+        <div class="dashboard_path_heading">
+          <div>
+            <p class="dashboard_eyebrow">SPANISH · BEGINNER</p>
+            <h2>Lesson progression</h2>
+          </div>
+          <span class="dashboard_path_count">{{ progression_lessons|length }} lessons</span>
+        </div>
+        <div class="dashboard_path">
+          <svg class="dashboard_path_line" viewBox="0 0 360 800" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M180 48 C180 118 278 108 278 180 S82 242 82 314 S278 374 278 446 S82 506 82 578 S180 642 180 752"></path>
+          </svg>
+          {% for lesson in progression_lessons %}
+            {% set offsets = ['dashboard_node_center', 'dashboard_node_right', 'dashboard_node_left', 'dashboard_node_right', 'dashboard_node_center'] %}
+            <article class="dashboard_lesson_node {{ offsets[loop.index0] }} {{ 'dashboard_state_available' if lesson.url else 'dashboard_state_placeholder' }}">
+              <div class="dashboard_node_marker" aria-hidden="true">{{ loop.index }}</div>
+              <div class="dashboard_lesson_card">
+                {% if lesson.url %}
+                  <p class="dashboard_card_kicker">START HERE</p>
+                  <h3>{{ lesson.title }} · First Introductions</h3>
+                  <p>Listen, repeat, and record your first introductions.</p>
+                  <div class="dashboard_card_footer"><span>Self-check speaking lesson</span><a class="dashboard_start_button" href="{{ lesson.url }}">Start lesson →</a></div>
+                {% else %}
+                  <p class="dashboard_card_kicker">COMING SOON</p>
+                  <button class="dashboard_placeholder_button" type="button" disabled>{{ lesson.title }}</button>
+                {% endif %}
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <aside class="dashboard_lesson_menu" aria-labelledby="dashboard_lesson_menu_title">
+        <p class="dashboard_eyebrow">CITY OF CITIES</p>
+        <h2 id="dashboard_lesson_menu_title">Choose any lesson</h2>
+        <p class="dashboard_lesson_menu_intro">Open a discourse-marker lesson in any order.</p>
+        {% if independent_lessons %}
+          <nav aria-label="Independent lessons">
+            <ol>
+              {% for lesson in independent_lessons %}
+                <li>
+                  <a href="{{ url_for('world.location', node_id=lesson.id) }}">
+                    <span class="dashboard_lesson_menu_number">{{ loop.index }}</span>
+                    <span><strong>{{ lesson.name }}</strong><small>Open lesson →</small></span>
+                  </a>
+                </li>
+              {% endfor %}
+            </ol>
+          </nav>
+        {% else %}
+          <p class="dashboard_lesson_menu_empty">Lessons will appear here when they are added to the city.</p>
+        {% endif %}
+      </aside>
+    </div>
+  </main>
+  <footer class="dashboard_footer">Small steps. Real progress.</footer>
+</body>
+</html>

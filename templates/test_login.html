@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Non-tracking test login | Lingua</title></head>
+<body>
+  <main>
+    <h1>Test mode</h1>
+    <p>Test mode does not save or retrieve student progress.</p>
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <form method="post">
+      <label>Test password <input type="password" name="password" autocomplete="current-password" required></label>
+      <button type="submit">Continue without tracking</button>
+    </form>
+  </main>
+</body>
+</html>

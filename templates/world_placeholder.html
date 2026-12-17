@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ node.name }} | Lesson placeholder</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/world.css') }}">
+</head>
+<body class="world_page world_placeholder_page">
+  <header class="world_topbar">
+    <a class="world_brand" href="{{ world_url }}">CITY <span>OF</span> CITIES</a>
+    <nav class="world_topnav" aria-label="World navigation / Navegación del mundo">
+      <a href="{{ url_for('dashboard.index') }}">Main page <span>· Página principal</span></a>
+      <a href="{{ world_url }}">World map <span>· Mapa</span></a>
+    </nav>
+  </header>
+  <main class="world_main world_placeholder_main">
+    <nav class="world_breadcrumbs" aria-label="Breadcrumb / Ruta">
+      {% for crumb in breadcrumb %}
+        {% if not loop.last %}<a href="{{ url_for('world.location', node_id=crumb.id) }}">{{ crumb.name }}</a><span aria-hidden="true">/</span>
+        {% else %}<span aria-current="page">{{ crumb.name }}</span>{% endif %}
+      {% endfor %}
+    </nav>
+    <section class="world_placeholder_card" aria-labelledby="placeholder-title">
+      <div class="world_placeholder_icon" aria-hidden="true">✦</div>
+      <p class="world_eyebrow">LESSON PLACEHOLDER · MARCADOR DE LECCIÓN</p>
+      <h1 id="placeholder-title">{{ node.name }}</h1>
+      <p class="world_status">{{ node.status }} <span>· {{ {'NOT POPULATED': 'SIN CONTENIDO', 'IN DEVELOPMENT': 'EN DESARROLLO', 'READY': 'LISTA', 'LINKED TO GAME': 'CONECTADA A UN JUEGO', 'ACTIVE': 'ACTIVA'}[node.status] }}</span></p>
+      <p class="world_placeholder_copy">This location is ready for lesson content. No activity or external page is launched here.<br>
+        Este lugar está listo para recibir una lección. Aquí no se abre ninguna actividad ni página externa.</p>
+      {% if node.description %}<p class="world_description">{{ node.description }}</p>{% endif %}
+      <div class="world_location_path">
+        <h2>Location · Ubicación</h2>
+        <ol>
+          {% for crumb in breadcrumb %}
+            {% if not loop.last %}<li><a href="{{ url_for('world.location', node_id=crumb.id) }}">{{ crumb.name }}</a><span>{{ crumb.type|title }} · {{ {'world': 'mundo', 'city': 'ciudad', 'district': 'distrito', 'building': 'edificio', 'department': 'departamento'}[crumb.type] }}</span></li>
+            {% endif %}
+          {% endfor %}
+          <li aria-current="page"><strong>{{ node.name }}</strong><span>Lesson · Lección</span></li>
+        </ol>
+      </div>
+      {% if node.applications %}
+        <div class="world_integrations">
+          <h2>Configured applications · Aplicaciones configuradas</h2>
+          <ul>{% for app in node.applications %}<li><strong>{{ app.name }}</strong>{% if app.application_type %}<span>{{ app.application_type }}</span>{% endif %}<span>{{ 'Active' if app.active else 'Inactive' }} · {{ 'Activa' if app.active else 'Inactiva' }}</span></li>{% endfor %}</ul>
+          <p>Destinations are stored for future integration; this placeholder does not launch them.<br>Los destinos se guardan para una futura integración; este marcador no los abre.</p>
+        </div>
+      {% endif %}
+      <div class="world_placeholder_actions">
+        <a class="world_primary_button" href="{{ url_for('world.location', node_id=node.parent_id) }}">← Back to location · Volver al lugar</a>
+        <a class="world_secondary_button" href="{{ world_url }}">World map · Mapa del mundo</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

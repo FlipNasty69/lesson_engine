@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ lesson_title }} | Lingua</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/lesson_player.css') }}">
+</head>
+<body class="lesson_player_page"
+      data-lesson-table="{{ lesson_table }}"
+      data-lesson-api-template="{{ lesson_api_template }}"
+      data-progress-api="{{ progress_api_url }}"
+      data-dashboard-url="{{ dashboard_url }}"
+      data-call-status-url="{{ call_status_url }}"
+      data-call-slots-url="{{ call_slots_url }}"
+      data-call-book-url="{{ call_book_url }}">
+  <header class="lesson_player_topbar">
+    <a class="lesson_player_exit" href="{{ dashboard_url }}" aria-label="Exit lesson and return to dashboard">×</a>
+    <div class="lesson_player_progress" id="lesson_player_progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    <span class="lesson_player_step_count" id="lesson_player_step_count">Loading</span>
+  </header>
+  <main class="lesson_player_main">
+    <section class="lesson_player_card" id="lesson_player_card" aria-live="polite">
+      <div class="lesson_player_loading" id="lesson_player_status">Loading</div>
+      <div class="lesson_player_content" id="lesson_player_content" hidden></div>
+      <div class="lesson_player_error" id="lesson_player_error" role="alert" hidden></div>
+      <div class="lesson_player_actions" id="lesson_player_actions" hidden>
+        <button class="lesson_player_replay" id="lesson_player_replay" type="button">Replay</button>
+        <button class="lesson_player_continue" id="lesson_player_continue" type="button" disabled>Continue <span aria-hidden="true">→</span></button>
+        <div class="lesson_player_checkpoint_actions" id="lesson_player_checkpoint_actions" hidden>
+          <button class="lesson_player_checkpoint_no" id="lesson_player_checkpoint_no" type="button">No, try again</button>
+          <button class="lesson_player_checkpoint_yes" id="lesson_player_checkpoint_yes" type="button">Yes, continue</button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="lesson_player_modal" id="lesson_call_modal" hidden>
+    <section class="lesson_player_modal_card" role="dialog" aria-modal="true" aria-labelledby="lesson_call_title">
+      <button class="lesson_player_modal_close" id="lesson_call_close" type="button" aria-label="Close scheduler">×</button>
+      <p class="lesson_player_eyebrow">ONE-TIME SESSION</p>
+      <h2 id="lesson_call_title">Book a 15-minute call</h2>
+      <p class="lesson_player_call_intro">Choose an available time. Your completed lessons will be bundled for review.</p>
+      <p class="lesson_player_call_status" id="lesson_call_status" role="status"></p>
+      <div class="lesson_player_call_slots" id="lesson_call_slots" aria-label="Available appointment times"></div>
+      <button class="lesson_player_later_button" id="lesson_call_later" type="button" hidden>None of these times work — show later dates</button>
+      <label class="lesson_player_phone_label" for="lesson_call_phone">Phone number</label>
+      <input class="lesson_player_phone_input" id="lesson_call_phone" type="tel" autocomplete="tel" required>
+      <button class="lesson_player_book_button" id="lesson_call_book" type="button" disabled>Book this time</button>
+    </section>
+  </div>
+  <script src="{{ url_for('static', filename='js/lesson_player.js') }}" defer></script>
+</body>
+</html>

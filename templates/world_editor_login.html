@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World editor sign in | City of Cities</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/world.css') }}">
+</head>
+<body class="world_page">
+  <main class="world_login_card">
+    <p class="world_eyebrow">CITY OF CITIES · CIUDAD DE CIUDADES</p>
+    <h1>Structural editor</h1>
+    <p>Administrator sign in · Inicio de sesión del administrador</p>
+    {% if error %}<p class="world_error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="{{ url_for('world.editor_login_submit') }}">
+      <label for="editor-email">Admin email · Correo del administrador</label>
+      <input id="editor-email" name="email" type="email" required autocomplete="username">
+      <label for="editor-password">Password · Contraseña</label>
+      <input id="editor-password" name="password" type="password" required autocomplete="current-password">
+      <button class="world_primary_button" type="submit">Continue · Continuar</button>
+    </form>
+    <a class="world_secondary_button" href="{{ url_for('dashboard.index') }}">Main page · Página principal</a>
+  </main>
+</body>
+</html>

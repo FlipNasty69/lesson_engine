@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ app_name }} | Lingua</title></head>
+<body data-mock-activity-table="{{ lesson_table or '' }}"
+      data-mock-activity-row="{{ row_id or '' }}"
+      data-mock-activity-progress-url="{{ progress_api_url }}">
+  <main>
+    <h1>{{ app_name }}</h1>
+    <p>This standalone placeholder is ready to be replaced by your {{ app_name|lower }} Blueprint.</p>
+    {% if lesson_table and row_id %}
+      <p>Demo activity for lesson step {{ row_id }}.</p>
+      <button id="mock_activity_complete" type="button">Complete demo activity</button>
+      <p id="mock_activity_status" role="status" aria-live="polite"></p>
+    {% endif %}
+    <a href="{{ dashboard_url }}">Return to your lesson path</a>
+  </main>
+  <script src="{{ url_for('static', filename='js/mock_activity.js') }}" defer></script>
+</body>
+</html>
