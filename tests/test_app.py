@@ -20,8 +20,69 @@ from sqlalchemy import (
 
 from app import create_app
 from blueprints.lesson import _audio_sources
+from database.init_db import _normalize_module_one_ask_steps
 from database.world import WORLD_ROOT_ID
 from integrations.google_calendar import MONTERREY
+
+
+class ModuleOneRecordingFlowTests(unittest.TestCase):
+    def test_final_nickname_ask_moves_after_instruction_and_remains_answer_gated(self):
+        rows = [
+            {
+                "id": 24,
+                "section_title": "ask nickname",
+                "test_check_audio": "nickname-question.opus",
+                "test_check_en": "Do you have a nickname?",
+                "test_check_feliponetica": "du yu jav ei nikneim",
+                "recoding_button": "true",
+            },
+            {
+                "id": 25,
+                "section_title": "checkpoint",
+                "explanation_es": "Lo dijiste bien?",
+                "yes_no_buttons": "false = return to slide id 18",
+            },
+        ]
+
+        _normalize_module_one_ask_steps(rows)
+        instruction, ask = rows
+
+        self.assertEqual(instruction["section_title"], "instruction")
+        self.assertEqual(
+            instruction["explanation_es"], "Y ahora tú pregunta por el apodo"
+        )
+        self.assertIsNone(instruction["recoding_button"])
+        self.assertEqual(ask["section_title"], "ask nickname")
+        self.assertEqual(ask["recoding_button"], "true")
+        self.assertIsNone(ask["prompt_audio"])
+        self.assertEqual(ask["test_check_audio"], "nickname-question.opus")
+        self.assertEqual(ask["test_check_en"], "Do you have a nickname?")
+        self.assertIsNone(ask["yes_no_buttons"])
+
+    def test_final_nickname_ask_is_repaired_when_workbook_title_was_already_changed(self):
+        rows = [
+            {
+                "id": 24,
+                "section_title": "ask nickname",
+                "test_check_audio": "nickname-question.opus",
+                "test_check_en": "Do you have a nickname?",
+            },
+            {
+                "id": 25,
+                "section_title": "ask nickname",
+                "explanation_es": "Lo dijiste bien?",
+            },
+        ]
+
+        _normalize_module_one_ask_steps(rows)
+
+        instruction, ask = rows
+        self.assertEqual(instruction["section_title"], "instruction")
+        self.assertEqual(ask["section_title"], "ask nickname")
+        self.assertEqual(ask["recoding_button"], "true")
+        self.assertEqual(ask["test_check_audio"], "nickname-question.opus")
+        self.assertEqual(ask["test_check_en"], "Do you have a nickname?")
+        self.assertIsNone(ask["yes_no_buttons"])
 
 
 def _module_one_test_rows():

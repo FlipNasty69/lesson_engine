@@ -235,7 +235,62 @@ def _module_one_rows() -> list[dict]:
         row["id"] = int(row["id"])
         rows.append(row)
     workbook.close()
+    _normalize_module_one_ask_steps(rows)
     return rows
+
+
+def _normalize_module_one_ask_steps(rows: list[dict]) -> None:
+    rows_by_id = {row["id"]: row for row in rows}
+    instruction = rows_by_id.get(24)
+    ask = rows_by_id.get(25)
+    if not instruction or not ask:
+        return
+    source_is_ask = (
+        str(instruction.get("section_title") or "").strip().lower()
+        == "ask nickname"
+    )
+    target_is_ask = str(ask.get("section_title") or "").strip().lower().startswith(
+        "ask"
+    )
+    if not source_is_ask and not target_is_ask:
+        return
+
+    answer_audio = (
+        ask.get("test_check_audio")
+        or instruction.get("test_check_audio")
+        or instruction.get("prompt_audio")
+    )
+    answer_text = ask.get("test_check_en") or instruction.get("test_check_en")
+    answer_pronunciation = ask.get("test_check_feliponetica") or instruction.get(
+        "test_check_feliponetica"
+    )
+
+    instruction.update(
+        section_title="instruction",
+        explanation_es="Y ahora tú pregunta por el apodo",
+        prompt_audio=None,
+        prompt_en=None,
+        prompt_feliponetica=None,
+        prompt_es=None,
+        test_check_audio=None,
+        test_check_en=None,
+        test_check_feliponetica=None,
+        yes_no_buttons=None,
+        recoding_button=None,
+    )
+    ask.update(
+        section_title="ask nickname",
+        explanation_es=None,
+        prompt_audio=None,
+        prompt_en=None,
+        prompt_feliponetica=None,
+        prompt_es=None,
+        test_check_audio=answer_audio,
+        test_check_en=answer_text,
+        test_check_feliponetica=answer_pronunciation,
+        yes_no_buttons=None,
+        recoding_button="true",
+    )
 
 
 _MODULE_ONE_COLUMNS = (
