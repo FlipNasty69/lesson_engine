@@ -1,19 +1,59 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Student log in | Lingua</title></head>
-<body>
-  <main>
-    <h1>Log in</h1>
-    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    {% if notice %}<p role="status">{{ notice }}</p>{% endif %}
-    <form method="post">
-      <label>Email <input type="email" name="email" autocomplete="email" required></label>
-      <label>Password <input type="password" name="password" autocomplete="current-password" required></label>
-      <button type="submit">Log in</button>
-    </form>
-    <p><a href="{{ url_for('auth.signup') }}">Create student account</a></p>
-    <p><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></p>
-    {% if test_login_enabled %}<p><a href="{{ url_for('auth.test_login') }}">Open non-tracking test mode</a></p>{% endif %}
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#faf9f6">
+  <title>Log in | Lingua</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/auth_login.css') }}">
+</head>
+<body class="login_page">
+  <main class="login_layout">
+    <section class="login_story" aria-label="Welcome to Lingua">
+      <a class="login_brand" href="{{ url_for('auth.login') }}" aria-label="Lingua home">lingua<span>.</span></a>
+      <div class="login_story_content">
+        <p class="login_eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
+        <h1>Find your voice.<br><span>One lesson at a time.</span></h1>
+        <p class="login_story_copy">Build confidence in Spanish with thoughtful lessons made for real conversations.</p>
+        <div class="login_art" aria-hidden="true">
+          <div class="login_art_sun"></div>
+          <div class="login_art_path"></div>
+          <div class="login_art_card login_art_card_one"><span>¡Hola!</span><small>say hello</small></div>
+          <div class="login_art_card login_art_card_two"><span>✦</span><small>keep going</small></div>
+          <div class="login_art_dot login_art_dot_one"></div>
+          <div class="login_art_dot login_art_dot_two"></div>
+        </div>
+      </div>
+      <p class="login_story_footer">Small steps. Real progress.</p>
+    </section>
+
+    <section class="login_panel" aria-labelledby="login_title">
+      <div class="login_form_wrap">
+        <a class="login_mobile_brand" href="{{ url_for('auth.login') }}" aria-label="Lingua home">lingua<span>.</span></a>
+        <p class="login_eyebrow login_mobile_eyebrow">WELCOME BACK</p>
+        <h2 id="login_title">Log in to Lingua</h2>
+        <p class="login_subtitle">Use your student or administrator login to continue.</p>
+
+        {% if error %}<p class="login_message login_error" role="alert">{{ error }}</p>{% endif %}
+        {% if notice %}<p class="login_message login_notice" role="status">{{ notice }}</p>{% endif %}
+
+        <form class="login_form" method="post" action="{{ url_for('auth.login_submit') }}">
+          <label for="login-email">Email address</label>
+          <input id="login-email" type="email" name="email" autocomplete="username" placeholder="you@example.com" required autofocus>
+          <div class="login_password_label">
+            <label for="login-password">Password</label>
+            <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+          </div>
+          <input id="login-password" type="password" name="password" autocomplete="current-password" placeholder="Enter your password" required>
+          <button type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+
+        <p class="login_admin_note"><span aria-hidden="true">✦</span> Admin? Use the credentials configured for this app in Render.</p>
+        <p class="login_signup">New to Lingua? <a href="{{ url_for('auth.signup') }}">Create a student account</a></p>
+        {% if test_login_enabled %}<p class="login_test_link"><a href="{{ url_for('auth.test_login') }}">Open non-tracking test mode</a></p>{% endif %}
+      </div>
+      <footer class="login_panel_footer">By continuing, you’re ready to make a little progress.</footer>
+    </section>
   </main>
 </body>
 </html>

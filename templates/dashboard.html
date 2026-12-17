@@ -19,7 +19,9 @@
       <a href="{{ url_for('quizzes.index') }}">Quizzes</a>
       <a href="{{ url_for('speaking.index') }}">Speaking</a>
       <a href="{{ url_for('vocabulary.index') }}">Vocabulary</a>
-      {% if g.is_test_mode %}
+      {% if g.is_admin %}
+        <a href="{{ url_for('auth.logout') }}">Log out</a>
+      {% elif g.is_test_mode %}
         <a href="{{ url_for('auth.test_logout') }}">Exit test mode</a>
       {% else %}
         <a href="{{ url_for('auth.logout') }}">Log out</a>
@@ -28,7 +30,8 @@
   </header>
 
   <main class="dashboard_main">
-    {% if g.is_test_mode %}<p role="status">Test mode: progress is not saved or loaded.</p>{% endif %}
+    {% if g.is_admin %}<p role="status">Administrator preview: progress is not saved or loaded.</p>
+    {% elif g.is_test_mode %}<p role="status">Test mode: progress is not saved or loaded.</p>{% endif %}
     <section class="dashboard_intro">
       <p class="dashboard_eyebrow">YOUR LEARNING JOURNEY</p>
       <h1>A little practice<br>goes a long way.</h1>

@@ -15,6 +15,10 @@ services:
         sync: false
       - key: SUPABASE_SECRET_KEY
         sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
       - key: WORLD_EDITOR_ADMIN_EMAIL
         sync: false
       - key: WORLD_EDITOR_PASSWORD

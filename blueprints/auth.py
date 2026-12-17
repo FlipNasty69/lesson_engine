@@ -100,6 +100,16 @@ def login_submit():
     password = request.form.get("password", "")
     if not email or not password:
         return render_template("auth_login.html", error="Enter your email and password."), 400
+    admin_email = current_app.config.get("ADMIN_EMAIL", "").strip().lower()
+    admin_password = current_app.config.get("ADMIN_PASSWORD", "")
+    if admin_email and admin_password and hmac.compare_digest(email, admin_email):
+        if hmac.compare_digest(password, admin_password):
+            session.clear()
+            session["admin_email"] = admin_email
+            return redirect(url_for("dashboard.index"))
+        return render_template(
+            "auth_login.html", error="The email or password is incorrect."
+        ), 400
     try:
         store_auth_response(supabase.sign_in(email, password))
     except supabase.SupabaseError as error:

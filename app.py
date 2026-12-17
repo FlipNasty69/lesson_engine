@@ -28,6 +28,8 @@ def create_app(test_config: dict | None = None) -> Flask:
     app.config.from_mapping(
         SECRET_KEY=os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32),
         DATABASE_PATH=str(DEFAULT_DATABASE_PATH),
+        ADMIN_EMAIL=os.environ.get("ADMIN_EMAIL", "").strip().lower(),
+        ADMIN_PASSWORD=os.environ.get("ADMIN_PASSWORD", ""),
         WORLD_EDITOR_PASSWORD=os.environ.get("WORLD_EDITOR_PASSWORD"),
         WORLD_EDITOR_ADMIN_EMAIL=os.environ.get(
             "WORLD_EDITOR_ADMIN_EMAIL", ""
@@ -76,12 +78,32 @@ def create_app(test_config: dict | None = None) -> Flask:
             g.student_name = "Student"
             g.access_token = None
             g.is_test_mode = False
+            g.is_admin = False
             return None
         if request.endpoint == "static" or (
             request.endpoint
             and request.endpoint.startswith(("auth.", "world."))
         ):
             return None
+        admin_email = app.config.get("ADMIN_EMAIL", "").strip().lower()
+        signed_in_admin = session.get("admin_email", "")
+        if (
+            admin_email
+            and app.config.get("ADMIN_PASSWORD")
+            and signed_in_admin
+            and secrets.compare_digest(
+                signed_in_admin, admin_email
+            )
+        ):
+            g.user_id = "admin-preview"
+            g.student_name = "Administrator"
+            g.student_email = admin_email
+            g.access_token = None
+            g.is_test_mode = True
+            g.is_admin = True
+            return None
+        if signed_in_admin:
+            session.clear()
         if session.get("test_mode"):
             if app.config.get("TEST_LOGIN_ENABLED") and request.remote_addr in {
                 "127.0.0.1",
@@ -92,6 +114,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 g.student_name = "Test Student"
                 g.access_token = None
                 g.is_test_mode = True
+                g.is_admin = False
                 return None
             session.clear()
         handle = session.get("auth_session_id")
@@ -106,6 +129,7 @@ def create_app(test_config: dict | None = None) -> Flask:
                 g.user_id = auth_session["user_id"]
                 g.access_token = auth_session["access_token"]
                 g.is_test_mode = False
+                g.is_admin = False
                 g.student_email = auth_session["email"]
                 g.student_name = (
                     auth_session.get("display_name")

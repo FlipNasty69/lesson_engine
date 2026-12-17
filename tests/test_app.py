@@ -873,6 +873,49 @@ class LessonDashboardTests(unittest.TestCase):
             ).all()
         self.assertEqual(row_count, [])
 
+    def test_configured_admin_can_log_in_without_student_account(self):
+        self.app.config.update(
+            AUTH_REQUIRED=True,
+            ADMIN_EMAIL="owner@example.test",
+            ADMIN_PASSWORD="private-admin-password",
+        )
+        login_page = self.client.get("/login")
+        self.assertEqual(login_page.status_code, 200)
+        self.assertIn(b"login_mobile_brand", login_page.data)
+        self.assertIn(b"credentials configured for this app in Render", login_page.data)
+
+        with patch("blueprints.auth.supabase.sign_in") as sign_in:
+            rejected = self.client.post(
+                "/login",
+                data={
+                    "email": "owner@example.test",
+                    "password": "incorrect-password",
+                },
+            )
+            self.assertEqual(rejected.status_code, 400)
+            sign_in.assert_not_called()
+
+            accepted = self.client.post(
+                "/login",
+                data={
+                    "email": "OWNER@example.test",
+                    "password": "private-admin-password",
+                },
+            )
+            self.assertEqual(accepted.status_code, 302)
+            sign_in.assert_not_called()
+
+        dashboard = self.client.get("/")
+        self.assertEqual(dashboard.status_code, 200)
+        self.assertIn(b"Administrator preview", dashboard.data)
+        self.assertIn(b"Log out", dashboard.data)
+        progress = self.client.get("/api/progress")
+        self.assertEqual(
+            progress.get_json(), {"progress": [], "xp": 0, "tracked": False}
+        )
+        self.assertEqual(self.client.get("/logout").status_code, 302)
+        self.assertEqual(self.client.get("/").status_code, 302)
+
     def test_student_login_keeps_supabase_tokens_server_side(self):
         self.app.config["AUTH_REQUIRED"] = True
         auth_response = {
