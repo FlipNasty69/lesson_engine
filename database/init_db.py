@@ -26,7 +26,6 @@ from sqlalchemy import (
     update,
 )
 from sqlalchemy.engine import Engine
-from openpyxl import load_workbook
 
 from database.world import initialize_world_database
 
@@ -208,37 +207,6 @@ def _ensure_module_one_columns(engine: Engine) -> None:
                 )
 
 
-def _module_one_rows() -> list[dict]:
-    workbook_path = PROJECT_ROOT / "lesson_tables_master.xlsx"
-    workbook = load_workbook(workbook_path, data_only=True, read_only=True)
-    if "Module_1" not in workbook.sheetnames:
-        raise ValueError(f"{workbook_path} does not contain a Module_1 sheet.")
-    worksheet = workbook["Module_1"]
-    headers = [str(value).strip() if value is not None else "" for value in next(
-        worksheet.iter_rows(min_row=1, max_row=1, values_only=True)
-    )]
-    rows = []
-    for values in worksheet.iter_rows(min_row=2, values_only=True):
-        source = dict(zip(headers, values))
-        if source.get("id") in (None, ""):
-            continue
-        row = {}
-        for column_name in _MODULE_ONE_COLUMNS:
-            value = source.get(column_name)
-            if value is None or (
-                isinstance(value, str) and value.strip().lower() == "null"
-            ):
-                value = None
-            elif isinstance(value, str):
-                value = value.replace("\ufffd", "…").strip() or None
-            row[column_name] = value
-        row["id"] = int(row["id"])
-        rows.append(row)
-    workbook.close()
-    _normalize_module_one_ask_steps(rows)
-    return rows
-
-
 def _normalize_module_one_ask_steps(rows: list[dict]) -> None:
     rows_by_id = {row["id"]: row for row in rows}
     instruction = rows_by_id.get(24)
@@ -291,29 +259,6 @@ def _normalize_module_one_ask_steps(rows: list[dict]) -> None:
         yes_no_buttons=None,
         recoding_button="true",
     )
-
-
-_MODULE_ONE_COLUMNS = (
-    "id",
-    "section_title",
-    "audio_example",
-    "feliponetica",
-    "target_phrase",
-    "spanish_text",
-    "explanation_es",
-    "prompt_audio",
-    "prompt_en",
-    "prompt_feliponetica",
-    "prompt_es",
-    "speaking_route",
-    "test_check_audio",
-    "test_check_en",
-    "test_check_feliponetica",
-    "yes_no_buttons",
-    "recoding_button",
-    "step_timing",
-    "callendar_route",
-)
 
 
 GRAMMAR_CITIES = [
@@ -644,27 +589,6 @@ def initialize_database(path: str | os.PathLike | None = None) -> Engine:
                     lesson_type="course",
                 )
             )
-
-        try:
-            module_rows = _module_one_rows()
-        except PermissionError:
-            if connection.execute(select(module_one.c.id).limit(1)).first() is None:
-                raise
-            _LOGGER.warning(
-                "Could not refresh Lesson 1 from %s; the workbook may be open or "
-                "unreadable. Using the previously imported lesson data.",
-                PROJECT_ROOT / "lesson_tables_master.xlsx",
-            )
-        else:
-            for row in module_rows:
-                values = {name: value for name, value in row.items() if name != "id"}
-                result = connection.execute(
-                    update(module_one)
-                    .where(module_one.c.id == row["id"])
-                    .values(**values)
-                )
-                if result.rowcount == 0:
-                    connection.execute(insert(module_one).values(**row))
 
         if catalog_is_empty and connection.execute(
             select(foundations.c.id).limit(1)

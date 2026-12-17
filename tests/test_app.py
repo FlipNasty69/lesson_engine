@@ -97,8 +97,25 @@ def _module_one_test_rows():
     ]
 
 
+def _create_app_with_module_one_rows(config, rows):
+    app = create_app(config)
+    engine = app.extensions["lesson_engine"]
+    module_one = Table("lesson_1", MetaData(), autoload_with=engine)
+    with engine.begin() as connection:
+        for row in rows:
+            values = {name: value for name, value in row.items() if name != "id"}
+            result = connection.execute(
+                update(module_one)
+                .where(module_one.c.id == row["id"])
+                .values(**values)
+            )
+            if not result.rowcount:
+                connection.execute(insert(module_one).values(**row))
+    return app
+
+
 class LessonMediaTests(unittest.TestCase):
-    def test_workbook_audio_updates_return_as_separate_lesson_blocks(self):
+    def test_sqlite_audio_survives_restart_and_returns_as_separate_lesson_blocks(self):
         temp_dir = tempfile.TemporaryDirectory()
         database_path = str(Path(temp_dir.name) / "test.sqlite3")
         audio_urls = "https://example.test/one.opus\nhttps://example.test/two.opus"
@@ -107,17 +124,15 @@ class LessonMediaTests(unittest.TestCase):
             "SECRET_KEY": "test-key",
             "DATABASE_PATH": database_path,
         }
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=[{"id": 1, "section_title": "initial"}],
-        ):
-            initial_app = create_app(app_config)
+        initial_app = _create_app_with_module_one_rows(
+            app_config, [{"id": 1, "section_title": "initial"}]
+        )
         initial_app.extensions["lesson_engine"].dispose()
         initial_app.extensions["auth_session_engine"].dispose()
 
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=[
+        app = _create_app_with_module_one_rows(
+            app_config,
+            [
                 {"id": 1, "section_title": "refreshed"},
                 {
                     "id": 20,
@@ -126,8 +141,7 @@ class LessonMediaTests(unittest.TestCase):
                     "recoding_button": "true",
                 },
             ],
-        ):
-            app = create_app(app_config)
+        )
         try:
             response = app.test_client().get("/api/lesson/lesson_1")
             self.assertEqual(response.status_code, 200)
@@ -171,19 +185,16 @@ class LessonDashboardTests(unittest.TestCase):
     def setUp(self):
         self.temp_dir = tempfile.TemporaryDirectory()
         database_path = str(Path(self.temp_dir.name) / "test.sqlite3")
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=_module_one_test_rows(),
-        ):
-            self.app = create_app(
-                {
-                    "TESTING": True,
-                    "SECRET_KEY": "test-key",
-                    "DATABASE_PATH": database_path,
-                    "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
-                    "WORLD_EDITOR_PASSWORD": "editor-test-password",
-                }
-            )
+        self.app = _create_app_with_module_one_rows(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-key",
+                "DATABASE_PATH": database_path,
+                "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
+                "WORLD_EDITOR_PASSWORD": "editor-test-password",
+            },
+            _module_one_test_rows(),
+        )
         self.client = self.app.test_client()
 
     def tearDown(self):
@@ -203,6 +214,16 @@ class LessonDashboardTests(unittest.TestCase):
         self.client.get("/world/editor")
         with self.client.session_transaction() as browser_session:
             return {"X-CSRF-Token": browser_session["world_editor_csrf"]}
+
+    def test_instruction_slide_does_not_invent_audio(self):
+        response = self.client.get("/api/lesson/lesson_1")
+        self.assertEqual(response.status_code, 200)
+        first_slide = next(
+            row for row in response.get_json()["rows"] if row["row_id"] == 1
+        )
+        self.assertFalse(
+            any(block["role"] == "audio" for block in first_slide["blocks"])
+        )
 
     def test_city_of_cities_seeds_blueprint_hierarchy_and_placeholders(self):
         from sqlalchemy import MetaData, Table, func
@@ -283,19 +304,16 @@ class LessonDashboardTests(unittest.TestCase):
         self.assertEqual(added_city["children"][0]["id"], district_id)
 
         database_path = str(Path(self.temp_dir.name) / "test.sqlite3")
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=_module_one_test_rows(),
-        ):
-            restarted_app = create_app(
-                {
-                    "TESTING": True,
-                    "SECRET_KEY": "test-key",
-                    "DATABASE_PATH": database_path,
-                    "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
-                    "WORLD_EDITOR_PASSWORD": "editor-test-password",
-                }
-            )
+        restarted_app = _create_app_with_module_one_rows(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-key",
+                "DATABASE_PATH": database_path,
+                "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
+                "WORLD_EDITOR_PASSWORD": "editor-test-password",
+            },
+            _module_one_test_rows(),
+        )
         try:
             restarted_client = restarted_app.test_client()
             restarted_client.post(
@@ -443,19 +461,16 @@ class LessonDashboardTests(unittest.TestCase):
 
     def test_remote_world_editor_requires_password_and_csrf_token(self):
         database_path = str(Path(self.temp_dir.name) / "remote-world.sqlite3")
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=_module_one_test_rows(),
-        ):
-            remote_app = create_app(
-                {
-                    "TESTING": True,
-                    "SECRET_KEY": "test-key",
-                    "DATABASE_PATH": database_path,
-                    "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
-                    "WORLD_EDITOR_PASSWORD": "owner-password",
-                }
-            )
+        remote_app = _create_app_with_module_one_rows(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-key",
+                "DATABASE_PATH": database_path,
+                "WORLD_EDITOR_ADMIN_EMAIL": "admin@example.test",
+                "WORLD_EDITOR_PASSWORD": "owner-password",
+            },
+            _module_one_test_rows(),
+        )
         remote_app.config["AUTH_REQUIRED"] = True
         try:
             remote_client = remote_app.test_client()
@@ -662,17 +677,14 @@ class LessonDashboardTests(unittest.TestCase):
             )
         engine.dispose()
 
-        with patch(
-            "database.init_db._module_one_rows",
-            return_value=_module_one_test_rows(),
-        ):
-            app = create_app(
-                {
-                    "TESTING": True,
-                    "SECRET_KEY": "test-key",
-                    "DATABASE_PATH": str(database_path),
-                }
-            )
+        app = _create_app_with_module_one_rows(
+            {
+                "TESTING": True,
+                "SECRET_KEY": "test-key",
+                "DATABASE_PATH": str(database_path),
+            },
+            _module_one_test_rows(),
+        )
         try:
             client = app.test_client()
             dashboard = client.get("/")
