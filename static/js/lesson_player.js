@@ -16,7 +16,6 @@
   const errorBox = document.getElementById("lesson_player_error");
   const actions = document.getElementById("lesson_player_actions");
   const continueButton = document.getElementById("lesson_player_continue");
-  const replayButton = document.getElementById("lesson_player_replay");
   const checkpointActions = document.getElementById("lesson_player_checkpoint_actions");
   const checkpointYes = document.getElementById("lesson_player_checkpoint_yes");
   const checkpointNo = document.getElementById("lesson_player_checkpoint_no");
@@ -218,6 +217,82 @@
     parent.append(element);
   }
 
+  function createAudioPill(audioElement) {
+    if (!audioElement) return null;
+
+    const pill = document.createElement("div");
+    pill.className = "lesson_player_audio_pill";
+    pill.dataset.column = audioElement.dataset.column || "";
+
+    const playButton = document.createElement("button");
+    playButton.type = "button";
+    playButton.className = "lesson_player_audio_play";
+    playButton.setAttribute("aria-label", "Play audio");
+    playButton.textContent = "▶";
+
+    const progress = document.createElement("div");
+    progress.className = "lesson_player_audio_progress";
+    progress.setAttribute("aria-hidden", "true");
+
+    const fill = document.createElement("span");
+    fill.className = "lesson_player_audio_progress_fill";
+    const dot = document.createElement("span");
+    dot.className = "lesson_player_audio_progress_dot";
+    progress.append(fill, dot);
+
+    audioElement.controls = false;
+    pill.append(playButton, progress);
+    pill.append(audioElement);
+
+    const syncPlayState = () => {
+      const playing = !audioElement.paused && !audioElement.ended;
+      playButton.textContent = playing ? "Ⅱ" : "▶";
+      playButton.setAttribute(
+        "aria-label",
+        playing ? "Pause audio" : "Play audio"
+      );
+    };
+
+    playButton.addEventListener("click", () => {
+      if (audioElement.paused || audioElement.ended) {
+        audioElement.play().catch(() => {});
+      } else {
+        audioElement.pause();
+      }
+    });
+    audioElement.addEventListener("play", syncPlayState);
+    audioElement.addEventListener("pause", syncPlayState);
+    audioElement.addEventListener("ended", syncPlayState);
+    audioElement.addEventListener("timeupdate", () => {
+      const duration = Number.isFinite(audioElement.duration)
+        ? audioElement.duration
+        : 0;
+      const percent =
+        duration > 0
+          ? Math.max(0, Math.min(100, (audioElement.currentTime / duration) * 100))
+          : 0;
+      fill.style.width = `${percent}%`;
+      dot.style.left = `${percent}%`;
+    });
+    audioElement.addEventListener("loadedmetadata", () => {
+      const duration = Number.isFinite(audioElement.duration)
+        ? audioElement.duration
+        : 0;
+      pill.dataset.duration = duration ? `${duration.toFixed(1)}s` : "";
+    });
+
+    const syncVisibility = () => {
+      pill.hidden = audioElement.hidden;
+    };
+    syncVisibility();
+    if (typeof MutationObserver !== "undefined") {
+      const observer = new MutationObserver(syncVisibility);
+      observer.observe(audioElement, { attributes: true, attributeFilter: ["hidden"] });
+    }
+
+    return pill;
+  }
+
   function appendMedia(block, stage, hasPromptAudio) {
     if (!block.value) return null;
     const source = browserCompatibleAudioSource(block.value);
@@ -282,25 +357,6 @@
     stepCount.textContent = `Step ${currentIndex + 1} of ${rows.length}`;
     segmentProgress();
 
-    const header = document.createElement("header");
-    header.className = "lesson_player_header";
-    const title = document.createElement("h1");
-    if (isMarkerSlide) {
-      header.classList.add("lesson_player_header_marker");
-      title.className = "lesson_player_marker_label";
-      title.textContent = activeMarkerTopic(currentIndex);
-      header.append(title);
-    } else {
-      const eyebrow = document.createElement("p");
-      eyebrow.className = "lesson_player_eyebrow";
-      eyebrow.textContent = sectionTitle || body.dataset.lessonTable.replaceAll("_", " ");
-      title.className = "lesson_player_title";
-      title.textContent =
-        blocksByColumn.get("title")?.value || document.title.split("|")[0].trim();
-      header.append(eyebrow, title);
-    }
-    content.append(header);
-
     const stage = document.createElement("div");
     stage.className = "lesson_player_media_stage";
     const bodyZone = document.createElement("div");
@@ -314,14 +370,10 @@
       ) {
         return;
       }
-      if (block.role === "text_primary" && block.zone === "header") {
-        if (
-          !isMarkerSlide &&
-          !(tableName === "lesson_1" && block.column === "section_title")
-        ) {
-          title.textContent = block.value || title.textContent;
-        }
-      } else if (block.role === "image" || block.role === "audio" || block.role === "video") {
+      if (
+        block.role !== "text_primary" &&
+        (block.role === "image" || block.role === "audio" || block.role === "video")
+      ) {
         const media = appendMedia(
           block,
           stage,
@@ -384,9 +436,12 @@
     function appendTextCard(className, columns, audioColumn) {
       const card = document.createElement("section");
       card.className = `lesson_player_text_card ${className}`;
-      columns.forEach((column) => appendTextColumn(column, card));
+      const textGroup = document.createElement("div");
+      textGroup.className = "lesson_player_text_group";
+      columns.forEach((column) => appendTextColumn(column, textGroup));
+      if (textGroup.childElementCount) card.append(textGroup);
       const audios = audioColumn ? mediaByColumn.get(audioColumn) || [] : [];
-      if (audios.length) card.append(...audios);
+      audios.forEach((audio) => card.append(createAudioPill(audio)));
       if (card.childElementCount) bodyZone.append(card);
     }
 
@@ -419,7 +474,6 @@
       ? Array.from(bodyZone.querySelectorAll(".lesson_player_text_card p"))
       : [];
     function setRecordingTextVisible(visible) {
-      header.hidden = !visible;
       recordingTextElements.forEach((element) => {
         element.hidden = !visible;
       });
@@ -451,7 +505,7 @@
           answerCard
         );
       }
-      if (referenceAudios.length) answerCard.append(...referenceAudios);
+      referenceAudios.forEach((audio) => answerCard.append(createAudioPill(audio)));
       answerCard.hidden = true;
       if (answerCard.childElementCount) bodyZone.append(answerCard);
 
@@ -586,7 +640,7 @@
               studentAudio.className = "lesson_player_media_audio";
               studentAudio.src = recordingUrl;
               studentAudio.load();
-              recorderBox.append(studentAudio);
+              recorderBox.append(createAudioPill(studentAudio));
               mediaElements.push(studentAudio);
               startRecording.disabled = false;
               if (recorderStream) {
@@ -919,7 +973,6 @@
     }
   }
 
-  replayButton.addEventListener("click", () => renderRow(currentIndex));
   continueButton.addEventListener("click", continueStep);
   checkpointYes.addEventListener("click", continueStep);
   checkpointNo.addEventListener("click", () => {

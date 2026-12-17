@@ -554,6 +554,14 @@ class LessonDashboardTests(unittest.TestCase):
         module_player = self.client.get("/lessons/lesson_1")
         self.assertEqual(module_player.status_code, 200)
         self.assertIn(b"lesson_player.js", module_player.data)
+        lesson_js = self.client.get("/static/js/lesson_player.js")
+        self.assertIn(b"lesson_player_text_group", lesson_js.data)
+        self.assertIn(b"lesson_player_audio_pill", lesson_js.data)
+        lesson_html = self.client.get("/lessons/lesson_1")
+        self.assertNotIn(b'lesson_player_replay', lesson_html.data)
+        lesson_css = self.client.get("/static/css/lesson_player.css")
+        self.assertIn(b"lesson_player_audio_pill", lesson_css.data)
+        self.assertIn(b"lesson_player_continue", lesson_css.data)
         self.assertEqual(self.client.get("/lessons/lesson_travel").status_code, 404)
 
         for row_id in range(1, 17):
@@ -906,6 +914,8 @@ class LessonDashboardTests(unittest.TestCase):
         login_page = self.client.get("/login")
         self.assertEqual(login_page.status_code, 200)
         self.assertIn(b"login_mobile_brand", login_page.data)
+        self.assertIn(b"Feliponetica", login_page.data)
+        self.assertNotIn(b"Lingua", login_page.data)
         self.assertIn(b"credentials configured for this app in Render", login_page.data)
 
         with patch("blueprints.auth.supabase.sign_in") as sign_in:

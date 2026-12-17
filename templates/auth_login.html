@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf9f6">
-  <title>Log in | Lingua</title>
+  <title>Log in | Feliponetica</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/auth_login.css') }}">
 </head>
 <body class="login_page">
   <main class="login_layout">
-    <section class="login_story" aria-label="Welcome to Lingua">
-      <a class="login_brand" href="{{ url_for('auth.login') }}" aria-label="Lingua home">lingua<span>.</span></a>
+    <section class="login_story" aria-label="Welcome to Feliponetica">
+      <a class="login_brand" href="{{ url_for('auth.login') }}" aria-label="Feliponetica home">Feliponetica</a>
       <div class="login_story_content">
         <p class="login_eyebrow">YOUR NEXT CHAPTER STARTS HERE</p>
         <h1>Find your voice.<br><span>One lesson at a time.</span></h1>
@@ -29,9 +29,9 @@
 
     <section class="login_panel" aria-labelledby="login_title">
       <div class="login_form_wrap">
-        <a class="login_mobile_brand" href="{{ url_for('auth.login') }}" aria-label="Lingua home">lingua<span>.</span></a>
+        <a class="login_mobile_brand" href="{{ url_for('auth.login') }}" aria-label="Feliponetica home">Feliponetica</a>
         <p class="login_eyebrow login_mobile_eyebrow">WELCOME BACK</p>
-        <h2 id="login_title">Log in to Lingua</h2>
+        <h2 id="login_title">Log in to Feliponetica</h2>
         <p class="login_subtitle">Use your student or administrator login to continue.</p>
 
         {% if error %}<p class="login_message login_error" role="alert">{{ error }}</p>{% endif %}
@@ -49,7 +49,7 @@
         </form>
 
         <p class="login_admin_note"><span aria-hidden="true">✦</span> Admin? Use the credentials configured for this app in Render.</p>
-        <p class="login_signup">New to Lingua? <a href="{{ url_for('auth.signup') }}">Create a student account</a></p>
+        <p class="login_signup">New to Feliponetica? <a href="{{ url_for('auth.signup') }}">Create a student account</a></p>
         {% if test_login_enabled %}<p class="login_test_link"><a href="{{ url_for('auth.test_login') }}">Open non-tracking test mode</a></p>{% endif %}
       </div>
       <footer class="login_panel_footer">By continuing, you’re ready to make a little progress.</footer>

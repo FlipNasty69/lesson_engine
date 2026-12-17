@@ -17,16 +17,16 @@ body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--login-ink); 
 
 .login_page { background: #faf9f6; }
 .login_layout { display: grid; min-height: 100vh; grid-template-columns: minmax(420px, 1fr) minmax(460px, .92fr); }
-.login_story { position: relative; display: flex; min-height: 100vh; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 38px clamp(36px, 7vw, 104px) 32px; background: #eeebff; }
-.login_brand { position: relative; z-index: 1; width: fit-content; color: var(--login-ink); font-family: Manrope, sans-serif; font-size: 1.75rem; font-weight: 800; letter-spacing: -.09em; text-decoration: none; }
+.login_story { position: relative; display: flex; min-height: 100vh; flex-direction: column; justify-content: space-between; overflow: hidden; padding: 38px clamp(36px, 6vw, 92px) 32px; background: linear-gradient(145deg, #f3efff 0%, #e9e4ff 100%); }
+.login_brand { position: relative; z-index: 2; width: fit-content; color: var(--login-ink); font-size: 1.55rem; font-weight: 850; letter-spacing: -.055em; text-decoration: none; }
 .login_brand span { color: var(--login-coral); }
-.login_story_content { position: relative; z-index: 1; width: min(100%, 590px); margin: auto 0; padding: 55px 0 25px; }
+.login_story_content { position: relative; z-index: 1; width: min(100%, 590px); margin: auto 0; padding: 40px 0 220px; }
 .login_eyebrow { margin: 0 0 16px; color: var(--login-violet); font-size: .68rem; font-weight: 800; letter-spacing: .16em; }
 .login_story h1 { margin: 0; font-family: Manrope, sans-serif; font-size: clamp(2.8rem, 5vw, 4.65rem); font-weight: 700; letter-spacing: -.075em; line-height: 1.06; }
 .login_story h1 span { color: var(--login-violet); }
 .login_story_copy { max-width: 405px; margin: 20px 0 0; color: #5e5b79; font-size: 1.02rem; line-height: 1.7; }
 .login_story_footer { position: relative; z-index: 1; margin: 30px 0 0; color: #65617e; font-size: .78rem; font-weight: 600; }
-.login_art { position: absolute; right: -25px; bottom: -155px; width: min(61vw, 650px); height: min(40vw, 400px); min-height: 310px; border: 1px solid rgb(112 68 216 / 14%); border-radius: 50%; background: rgb(255 255 255 / 28%); transform: rotate(-12deg); }
+.login_art { position: absolute; right: -55px; bottom: -185px; width: min(55vw, 620px); height: min(34vw, 360px); min-height: 290px; border: 1px solid rgb(112 68 216 / 14%); border-radius: 50%; background: rgb(255 255 255 / 28%); transform: rotate(-12deg); }
 .login_art::before, .login_art::after { position: absolute; content: ""; border: 1px solid rgb(112 68 216 / 12%); border-radius: 50%; }
 .login_art::before { inset: 30px; }
 .login_art::after { inset: 64px; }
@@ -43,7 +43,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--login-ink); 
 .login_art_dot_two { top: 95px; left: 48%; width: 8px; height: 8px; background: #31a99e; }
 
 .login_panel { display: flex; min-height: 100vh; flex-direction: column; justify-content: center; padding: 50px clamp(34px, 7vw, 105px) 25px; background: #fff; }
-.login_form_wrap { width: min(100%, 410px); margin: auto; }
+.login_form_wrap { width: min(100%, 420px); margin: auto; }
 .login_panel h2 { margin: 0; font-family: Manrope, sans-serif; font-size: clamp(1.9rem, 3vw, 2.45rem); font-weight: 750; letter-spacing: -.06em; }
 .login_subtitle { margin: 11px 0 29px; color: var(--login-muted); font-size: .92rem; line-height: 1.6; }
 .login_message { margin: 0 0 18px; padding: 12px 14px; border-radius: 10px; font-size: .85rem; line-height: 1.5; }
@@ -83,7 +83,7 @@ body { margin: 0; min-width: 320px; min-height: 100vh; color: var(--login-ink); 
   .login_story { display: none; }
   .login_panel { min-height: 100vh; padding: 42px 25px 22px; }
   .login_form_wrap { width: min(100%, 420px); }
-  .login_mobile_brand { display: inline-block; margin-bottom: 42px; color: var(--login-ink); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 1.65rem; font-weight: 850; letter-spacing: -.09em; text-decoration: none; }
+  .login_mobile_brand { display: inline-block; margin-bottom: 42px; color: var(--login-ink); font-family: ui-sans-serif, system-ui, sans-serif; font-size: 1.55rem; font-weight: 850; letter-spacing: -.055em; text-decoration: none; }
   .login_mobile_brand span { color: var(--login-coral); }
   .login_mobile_eyebrow { display: block; }
   .login_panel h2 { font-size: 2.15rem; }

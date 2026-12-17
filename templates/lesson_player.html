@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ lesson_title }} | Lingua</title>
+  <title>{{ lesson_title }} | Feliponetica</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/lesson_player.css') }}">
 </head>
 <body class="lesson_player_page"
@@ -25,7 +25,6 @@
       <div class="lesson_player_content" id="lesson_player_content" hidden></div>
       <div class="lesson_player_error" id="lesson_player_error" role="alert" hidden></div>
       <div class="lesson_player_actions" id="lesson_player_actions" hidden>
-        <button class="lesson_player_replay" id="lesson_player_replay" type="button">Replay</button>
         <button class="lesson_player_continue" id="lesson_player_continue" type="button" disabled>Continue <span aria-hidden="true">→</span></button>
         <div class="lesson_player_checkpoint_actions" id="lesson_player_checkpoint_actions" hidden>
           <button class="lesson_player_checkpoint_no" id="lesson_player_checkpoint_no" type="button">No, try again</button>
