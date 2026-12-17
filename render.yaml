@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: lesson-engine
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    envVars:
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "true"
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false
+      - key: WORLD_EDITOR_ADMIN_EMAIL
+        sync: false
+      - key: WORLD_EDITOR_PASSWORD
+        sync: false
