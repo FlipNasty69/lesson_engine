@@ -62,6 +62,13 @@ def _metadata() -> tuple[MetaData, Table, Table, Table]:
             default="course",
             server_default=text("'course'"),
         ),
+        Column(
+            "show_on_progression",
+            Boolean,
+            nullable=False,
+            default=False,
+            server_default=text("0"),
+        ),
         Column("map_order", Integer, nullable=True),
         Column("map_x", Float, nullable=True),
         Column("map_y", Float, nullable=True),
@@ -367,6 +374,7 @@ def _ensure_catalog_columns(engine: Engine) -> None:
     columns = {column["name"] for column in inspect(engine).get_columns("lessons_catalog")}
     additions = {
         "lesson_type": "VARCHAR(16) NOT NULL DEFAULT 'course'",
+        "show_on_progression": "BOOLEAN NOT NULL DEFAULT 0",
         "map_order": "INTEGER",
         "map_x": "FLOAT",
         "map_y": "FLOAT",
@@ -381,6 +389,13 @@ def _ensure_catalog_columns(engine: Engine) -> None:
                         f"ADD COLUMN {quote(name)} {definition}"
                     )
                 )
+                if name == "show_on_progression":
+                    connection.execute(
+                        text(
+                            "UPDATE lessons_catalog SET show_on_progression = 1 "
+                            "WHERE table_name = 'lesson_1'"
+                        )
+                    )
 
 
 def _ensure_activity_link_columns(
@@ -587,6 +602,7 @@ def initialize_database(path: str | os.PathLike | None = None) -> Engine:
                     description="Listen, repeat, and record your first introductions.",
                     order_index=(first_order - 1) if first_order is not None else 1,
                     lesson_type="course",
+                    show_on_progression=True,
                 )
             )
 

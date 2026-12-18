@@ -603,6 +603,81 @@ class LessonDashboardTests(unittest.TestCase):
         )
         self.assertEqual(self.client.get("/lessons/lesson_travel").status_code, 200)
 
+    def test_registered_course_table_can_be_added_to_progression(self):
+        engine = self.app.extensions["lesson_engine"]
+        catalog = Table("lessons_catalog", MetaData(), autoload_with=engine)
+        new_table = Table(
+            "lesson_1_2",
+            MetaData(),
+            Column("id", Integer, primary_key=True),
+            Column("section_title", String(160)),
+        )
+        new_table.create(engine)
+        with engine.begin() as connection:
+            connection.execute(
+                insert(catalog).values(
+                    table_name="lesson_1_2",
+                    title="From Another Country",
+                    description="Learn to say where you are from.",
+                    order_index=3,
+                    lesson_type="course",
+                    show_on_progression=True,
+                )
+            )
+            connection.execute(
+                insert(catalog).values(
+                    table_name="lesson_hidden",
+                    title="Hidden Lesson",
+                    description="Not assigned to a dashboard destination.",
+                    order_index=4,
+                    lesson_type="course",
+                    show_on_progression=False,
+                )
+            )
+
+        dashboard = self.client.get("/")
+        self.assertIn(b"Lesson 2 \xc2\xb7 From Another Country", dashboard.data)
+        self.assertIn(b"Complete previous lessons first", dashboard.data)
+        self.assertNotIn(b"Hidden Lesson", dashboard.data)
+
+    def test_registered_independent_table_can_be_added_to_city(self):
+        engine = self.app.extensions["lesson_engine"]
+        catalog = Table("lessons_catalog", MetaData(), autoload_with=engine)
+        city_table = Table(
+            "lesson_city_one",
+            MetaData(),
+            Column("id", Integer, primary_key=True),
+        )
+        city_table.create(engine)
+        with engine.begin() as connection:
+            connection.execute(
+                insert(catalog).values(
+                    table_name="lesson_city_one",
+                    title="City Lesson",
+                    description="An independent lesson in the city.",
+                    order_index=3,
+                    lesson_type="independent",
+                    show_on_progression=False,
+                )
+            )
+
+        created = self.client.post(
+            "/api/world/nodes",
+            json={
+                "type": "lesson",
+                "parent_id": "noun:department:01:01:01",
+                "name": "City Lesson",
+                "status": "ACTIVE",
+                "destination_type": "internal",
+                "destination_url": "/lessons/lesson_city_one",
+            },
+            headers=self._world_editor_headers(),
+        )
+        self.assertEqual(created.status_code, 201)
+        opened = self.client.get(f"/world/{created.get_json()['id']}")
+        self.assertEqual(opened.status_code, 302)
+        self.assertEqual(opened.headers["Location"], "/lessons/lesson_city_one")
+
     def test_existing_catalog_is_preserved_instead_of_seeding_demo_lessons(self):
         database_path = Path(self.temp_dir.name) / "existing.sqlite3"
         engine = create_engine("sqlite:///" + str(database_path).replace("\\", "/"))

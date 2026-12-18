@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from datetime import date, datetime, timedelta, timezone
 
-from flask import Blueprint, current_app, g, jsonify, render_template, request
+from flask import Blueprint, current_app, g, jsonify, render_template, request, url_for
 from sqlalchemy import MetaData, Table, func, insert, select, update
 
 from database.init_db import _metadata
@@ -31,6 +31,7 @@ def _lesson_is_available(connection, catalog, progress, lesson, user_id: str) ->
             select(catalog.c.table_name)
             .where(
                 catalog.c.lesson_type == "course",
+                catalog.c.show_on_progression.is_(True),
                 catalog.c.order_index < lesson["order_index"],
             )
             .order_by(catalog.c.order_index)
@@ -78,7 +79,7 @@ def _completion_streak(completed_dates: list[date]) -> int:
 
 @dashboard_bp.get("/")
 def index():
-    _, progress = _tables()
+    catalog, progress = _tables()
     user_id = g.user_id
     with _engine().connect() as connection:
         if getattr(g, "is_test_mode", False):
@@ -118,19 +119,59 @@ def index():
             )
             .order_by(world_nodes.c.order_index, world_nodes.c.name)
         ).mappings().all()
+        course_lessons = connection.execute(
+            select(
+                catalog.c.table_name,
+                catalog.c.title,
+                catalog.c.description,
+                catalog.c.lesson_type,
+                catalog.c.order_index,
+            )
+            .where(
+                catalog.c.lesson_type == "course",
+                catalog.c.show_on_progression.is_(True),
+            )
+            .order_by(catalog.c.order_index, catalog.c.title)
+        ).mappings().all()
+        progression_lessons = []
+        for number, lesson in enumerate(course_lessons, start=1):
+            available = _lesson_is_available(
+                connection, catalog, progress, lesson, user_id
+            )
+            progression_lessons.append(
+                {
+                    "number": number,
+                    "title": lesson["title"],
+                    "description": lesson["description"],
+                    "registered": True,
+                    "url": (
+                        url_for(
+                            "lesson.lesson_player",
+                            lesson_table_name=lesson["table_name"],
+                        )
+                        if available
+                        else None
+                    ),
+                }
+            )
+        while len(progression_lessons) < 5:
+            number = len(progression_lessons) + 1
+            progression_lessons.append(
+                {
+                    "number": number,
+                    "title": f"Lesson {number}",
+                    "description": "",
+                    "registered": False,
+                    "url": None,
+                }
+            )
     dates = [
         value.date() if isinstance(value, datetime) else value
         for value in completed_at_values
     ]
     return render_template(
         "dashboard.html",
-        progression_lessons=[
-            {
-                "title": f"Lesson {number}",
-                "url": "/lessons/lesson_1" if number == 1 else None,
-            }
-            for number in range(1, 6)
-        ],
+        progression_lessons=progression_lessons,
         independent_lessons=independent_lessons,
         xp=int(total_xp or 0),
         streak=_completion_streak(dates),

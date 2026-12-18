@@ -53,14 +53,19 @@
           </svg>
           {% for lesson in progression_lessons %}
             {% set offsets = ['dashboard_node_center', 'dashboard_node_right', 'dashboard_node_left', 'dashboard_node_right', 'dashboard_node_center'] %}
-            <article class="dashboard_lesson_node {{ offsets[loop.index0] }} {{ 'dashboard_state_available' if lesson.url else 'dashboard_state_placeholder' }}">
-              <div class="dashboard_node_marker" aria-hidden="true">{{ loop.index }}</div>
+            <article class="dashboard_lesson_node {{ offsets[(loop.index0 % 5)] }} {{ 'dashboard_state_available' if lesson.url else 'dashboard_state_placeholder' }}">
+              <div class="dashboard_node_marker" aria-hidden="true">{{ lesson.number }}</div>
               <div class="dashboard_lesson_card">
-                {% if lesson.url %}
-                  <p class="dashboard_card_kicker">START HERE</p>
-                  <h3>{{ lesson.title }} · First Introductions</h3>
-                  <p>Listen, repeat, and record your first introductions.</p>
+                {% if lesson.registered and lesson.url %}
+                  <p class="dashboard_card_kicker">{{ 'START HERE' if lesson.number == 1 else 'NEXT LESSON' }}</p>
+                  <h3>Lesson {{ lesson.number }} · {{ lesson.title }}</h3>
+                  <p>{{ lesson.description }}</p>
                   <div class="dashboard_card_footer"><span>Self-check speaking lesson</span><a class="dashboard_start_button" href="{{ lesson.url }}">Start lesson →</a></div>
+                {% elif lesson.registered %}
+                  <p class="dashboard_card_kicker">LOCKED</p>
+                  <h3>Lesson {{ lesson.number }} · {{ lesson.title }}</h3>
+                  <p>{{ lesson.description }}</p>
+                  <button class="dashboard_placeholder_button" type="button" disabled>Complete previous lessons first</button>
                 {% else %}
                   <p class="dashboard_card_kicker">COMING SOON</p>
                   <button class="dashboard_placeholder_button" type="button" disabled>{{ lesson.title }}</button>
